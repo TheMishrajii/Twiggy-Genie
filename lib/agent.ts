@@ -26,7 +26,13 @@ async function llm(messages: any[], tools: any[]): Promise<any> {
       body: JSON.stringify({ model: process.env.LLM_MODEL ?? 'openai/gpt-oss-120b', messages, tools, temperature: 0 }),
     });
     if (res.ok) return res.json();
-    if (i === 4 || (res.status !== 429 && res.status < 500)) throw new Error(`LLM error ${res.status}: ${await res.text()}`);
+    const err = await res.text();
+    const badCall = res.status === 400 && /tool call validation|tool_use_failed/i.test(err);
+    if (i === 4 || (!badCall && res.status !== 429 && res.status < 500)) throw new Error(`LLM error ${res.status}: ${err}`);
+    if (badCall) {
+      console.log(err);
+      messages.push({ role: 'system', content: `Your tool call was rejected: ${err.slice(0, 300)}. Retry with correct types. Leave out unused parameters; never send null.` });
+    }
     await new Promise(r => setTimeout(r, 5000 * (i + 1)));
   }
 }
