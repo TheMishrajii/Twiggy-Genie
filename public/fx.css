@@ -1,0 +1,25 @@
+:root{--brand:#ff5a36}body{background:linear-gradient(135deg,#ff5a3622,#8b5cf61c 50%,#12b88622),var(--bg)!important;animation:none}
+body[data-mood=thinking]{--brand:#8b5cf6}body[data-mood=preview]{--brand:#f08c00}body[data-mood=ordered]{--brand:#0ca678}
+header{color:var(--brand)}.card{border-color:color-mix(in srgb,var(--brand) 40%,transparent)}
+#ideas button:nth-child(odd){background:#ff5a3624}#ideas button:nth-child(even){background:#8b5cf628}
+.qty{display:flex;gap:8px;align-items:center;margin-left:auto}.qty button{width:32px;height:32px;padding:0;border-radius:50%}
+.live{animation:ring 1s infinite}@keyframes ring{from{box-shadow:0 0 0 0 #f03e3e}to{box-shadow:0 0 0 12px #f03e3e00}}
+aside{max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:thin}aside>*{flex-shrink:0}
+.genie{width:120px;height:130px;margin:0 auto;display:block;overflow:visible;cursor:pointer;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.genie .eye{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}@keyframes blink{94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.genie .arm{transform-box:fill-box;transform-origin:100% 100%}.genie .arm.r{transform-origin:0 100%}
+[data-mood=thinking] .genie .arm{animation:stir .5s ease-in-out infinite alternate}@keyframes stir{to{transform:rotate(25deg)}}
+.say{text-align:center;font-weight:600;min-height:1.5em}
+.table{perspective:700px;display:grid;place-items:center;height:240px}
+.tilt{transform:rotateX(28deg);transform-style:preserve-3d}
+.plate{width:220px;height:220px;border-radius:50%;position:relative;cursor:grab;touch-action:none;user-select:none;
+ background:radial-gradient(circle,#fff 0 46%,#e9e2da 47% 50%,#fff 51% 66%,var(--brand) 67% 69%,#fff 70%);box-shadow:0 14px 0 #cfc4ba,0 30px 35px #0005}
+.plate:focus-visible{outline:3px solid var(--brand)}
+.plate span{position:absolute;left:50%;top:50%;margin:-20px;width:40px;height:40px;font:32px/40px serif;text-align:center;transform:rotate(var(--a)) translateY(-78px)}
+.plate b{position:absolute;inset:0;display:grid;place-items:center;font:64px serif}
+.pointer{color:var(--brand);text-align:center;font-size:22px;line-height:1}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0}.meter div{height:100%;background:linear-gradient(90deg,#20c997,#4dabf7);transition:width 1.2s}
+.fly{position:fixed;pointer-events:none;z-index:30;font-size:34px}
+@media(max-width:760px){aside{max-height:none}}
+body.calm *{animation:none!important}body.calm .fly,body.calm .fall{display:none}

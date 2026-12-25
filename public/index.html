@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf7f4;--card:#fff;--ink:#201a17;--dim:#776b63;--line:#eadfd7;--brand:#e8590c;--ok:#2b8a3e}
+@media(prefers-color-scheme:dark){:root{--bg:#141110;--card:#1f1a18;--ink:#f6efea;--dim:#a99c93;--line:#352d29;--brand:#ff7a2f;--ok:#69db7c}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{display:flex;gap:10px;align-items:center;max-width:1040px;margin:auto;padding:14px 16px;font-size:20px;font-weight:700}
+header span{background:var(--brand);color:#fff;border-radius:10px;padding:2px 9px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+#auth{max-width:440px;margin:24px auto}#auth h1{margin:0 0 4px;font-size:28px}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+button{cursor:pointer}button:disabled{opacity:.5}.main{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+#auth input,#auth select{width:100%;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{border-radius:99px;padding:5px 13px}
+.chips .on{border-color:var(--brand);color:var(--brand);font-weight:600}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1040px;margin:auto;padding:0 16px}
+#chat{display:flex;flex-direction:column;height:calc(100dvh - 84px)}
+#log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;background:var(--card);border:1px solid var(--line);align-self:flex-start;flex-shrink:0}
+.me{align-self:flex-end;background:var(--brand);border-color:var(--brand);color:#fff}
+details{font-size:13px;color:var(--dim);flex-shrink:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}
+.row button{padding:0 10px}.box{width:min(380px,100%);flex-shrink:0}
+form{display:flex;gap:8px;padding:12px 0}form input{flex:1;min-width:0}
+aside{display:flex;flex-direction:column;gap:12px;align-self:start}
+.step{color:var(--dim)}.done{color:var(--ok);font-weight:600}
+.dots{color:var(--dim);animation:p 1s infinite alternate}@keyframes p{to{opacity:.3}}
+@media(max-width:760px){#app{grid-template-columns:1fr}#chat{height:72dvh}}
+
+body{background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--brand) 22%,transparent),transparent),radial-gradient(700px 500px at 100% 100%,#e6498022,transparent),var(--bg);background-attachment:fixed;min-height:100dvh}
+.card{box-shadow:0 10px 30px #0002}
+.msg,details,.box,#track{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.me,.main{background:linear-gradient(135deg,var(--brand),#e64980)}
+button{transition:transform .15s,border-color .15s,filter .15s}button:hover:enabled{transform:translateY(-2px);border-color:var(--brand);filter:brightness(1.1)}button:active:enabled{transform:scale(.96)}
+input:focus,select:focus{outline:2px solid var(--brand)}
+header span{animation:bob 2.5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(-6deg)}}
+#log{scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:4px 8px 12px 0}
+#ideas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex-shrink:0;padding-top:3px}#ideas button{white-space:nowrap}
+.dots{animation:none}.dots::after{content:' ● ● ●';display:inline-block;animation:p .6s infinite alternate}
+.bar{height:8px;border-radius:9px;background:var(--line);margin:30px 0 12px;position:relative}
+.fill{height:100%;border-radius:9px;background:linear-gradient(90deg,var(--brand),var(--ok));transition:width 1s}
+.rider{position:absolute;bottom:6px;font-size:24px;transform:translateX(-50%) scaleX(-1);transition:left 1s}
+.fall{position:fixed;top:-40px;font-size:26px;pointer-events:none;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fall{display:none}}
+</style><link rel="stylesheet" href="fx.css"><link rel="stylesheet" href="pro.css"></head><body>
+<header><span>🧞</span>Twiggy Genie</header>
+<div id="auth" class="card">
+  <h1>Just say what you’re craving.</h1>
+  <div>Your diet and allergies are checked on every order.</div>
+  <input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)">
+  <div id="new">
+    <div class="chips" id="diet"></div>
+    <div>Allergies</div><div class="chips" id="allergens"></div>
+    <select id="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+    <input id="address" placeholder="Delivery address"><input id="budget" type="number" placeholder="Usual budget in ₹ (optional)">
+  </div>
+  <div class="chips"><button class="main" id="signup">Create account</button><button id="login">I have an account, log in</button></div>
+  <div id="err" role="alert"></div>
+</div>
+<div id="app" hidden>
+  <section id="chat">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="tools"><select id="lang" aria-label="Voice language"><option value="en-IN">English</option><option value="hi-IN">Hindi</option></select></div>
+    <div class="chips" id="ideas"></div>
+    <form id="form"><input id="msg" placeholder="Try “spicy veg under 300”" autocomplete="off"><button type="button" id="mic" aria-label="Speak">🎤</button><button class="main" id="go">Send</button></form>
+  </section>
+  <aside><div class="card"><b>Your cart</b><div id="cart">Nothing here yet.</div></div><div class="card" id="track" hidden></div></aside>
+</div>
+<script>
+const $=id=>document.getElementById(id);let token,busy,order;
+const el=(tag,text='',to,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;if(to)to.append(e);return e};
+const scroll=()=>$('log').scrollTop=$('log').scrollHeight;
+const btn=(text,to,fn,cls)=>{const b=el('button',text,to,cls);b.type='button';b.onclick=fn;return b};
+['veg','jain','eggetarian','nonveg'].forEach((d,i)=>btn(d,$('diet'),e=>{[...$('diet').children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on')},i?'':'on'));
+['peanut','dairy','gluten','egg','soy','tree_nut','shellfish'].forEach(a=>btn(a,$('allergens'),e=>e.target.classList.toggle('on')));
+const hour=new Date().getHours(),meal=hour<11?'Breakfast':hour<16?'Lunch':hour<19?'Snacks':'Dinner';
+const food=name=>[[/biryani|rice|pulao/i,'🍚'],[/dosa|idli|uttapam|vada/i,'🥞'],[/pizza/i,'🍕'],[/burger/i,'🍔'],[/noodle|ramen|pasta/i,'🍜'],[/jamun|cake|kulfi|rasmalai|halwa|ice/i,'🍨'],[/chicken|kebab/i,'🍗'],[/paneer|dal|curry/i,'🍛']].find(f=>f[0].test(name))?.[1]||'🍽️';
+function party(){for(let i=0;i<24;i++){const e=el('span',['🎉','🍕','🍛','✨','🥘'][i%5],document.body,'fall');e.style.left=Math.random()*95+'%';e.style.animationDelay=Math.random()*.8+'s';setTimeout(()=>e.remove(),3500)}}
+['🌶️ Spicy veg under 300','🍨 Something sweet',`⏱️ ${meal} in 30 minutes`,'😋 Kuch teekha khilao','🔁 My usual'].forEach(t=>btn(t,$('ideas'),()=>send(t.slice(t.indexOf(' ')+1))));
+const api=(path,body)=>fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json',...(token&&{authorization:'Bearer '+token})},body:body&&JSON.stringify(body)});
+async function lines(res,fn){
+  const r=res.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+  for(;;){const{value,done}=await r.read();if(done)return;const p=(buf+value).split('\n');buf=p.pop();p.forEach(l=>l&&fn(JSON.parse(l)))}
+}
+async function enter(kind){
+  const on=id=>[...$(id).querySelectorAll('.on')].map(b=>b.textContent);
+  const r=await (await api('/api/'+kind,{email:$('email').value,password:$('password').value,diet:on('diet')[0],allergens:on('allergens'),city:$('city').value,address:$('address').value,budget:+$('budget').value||null})).json();
+  if(!r.token){$('err').textContent=r.error;return}
+  token=r.token;$('auth').hidden=true;$('app').hidden=false;
+  el('div',`Hi! ${meal} time 😋 What are you in the mood for?`,$('log'),'msg');$('msg').focus();
+}
+$('signup').onclick=()=>enter('signup');$('login').onclick=()=>enter('login');
+function drawCart(c){
+  const box=$('cart');box.textContent=c.items.length?'':'Nothing here yet.';
+  c.items.forEach(i=>{
+    const row=el('div','',box,'row');el('span',food(i.name)+' '+i.name,row);const q=el('span','',row);
+    const set=async n=>{const r=await (await api('/api/cart',{dish_id:i.dish_id,quantity:n})).json();if(r.items)drawCart(r);else alert(r.error)};
+    btn('−',q,()=>set(i.qty-1));el('span',' '+i.qty+' ',q);btn('+',q,()=>set(Math.min(20,i.qty+1)));
+  });
+  if(c.items.length){const t=el('div','',box,'row');el('b','Total',t);el('b','₹'+c.total,t)}
+}
+function preview(p){
+  $('log').querySelectorAll('.box').forEach(b=>b.remove());
+  const card=el('div','',$('log'),'card box');card.dataset.total=p.total;el('b','Order preview',card);
+  const lock=()=>card.querySelectorAll('button').forEach(b=>b.disabled=true), unlock=()=>card.querySelectorAll('button').forEach(b=>b.disabled=false);
+  const fail=t=>{el('div',t,$('log'),'msg');unlock();scroll()};
+  const change=async(i,n)=>{
+    if(busy)return;lock();
+    const c=await (await api('/api/cart',{dish_id:i.dish_id,quantity:n})).json();
+    if(c.error)return fail(c.error);drawCart(c);
+    if(!c.items.length){card.remove();return}
+    const next=await (await api('/api/orders/preview',{})).json();
+    if(next.error)return fail(next.error);preview(next);scroll();
+  };
+  p.items.forEach(i=>{
+    const r=el('div','',card,'row');el('span',food(i.name)+' '+i.name,r);
+    const q=el('span','',r,'qty');btn('−',q,()=>change(i,i.qty-1));el('b',i.qty,q);btn('+',q,()=>change(i,Math.min(20,i.qty+1)));
+    el('span','₹'+i.qty*i.price,r);
+  });
+  const t=el('div','',card,'row');el('b','Total',t);el('b','₹'+p.total,t);
+  if(p.over_budget)el('div','⚠️ Above your saved budget',card);
+  const a=el('div','',card,'chips');let sure=!p.needs_large_order_confirmation;
+  const yes=btn('Yes, place it',a,async()=>{
+    if(busy)return;
+    if(!sure){sure=true;yes.textContent='Large order. Tap again to confirm ₹'+p.total;return}
+    lock();
+    const o=await (await api('/api/orders',{confirmation_id:p.confirmation_id,confirm_large_order:p.needs_large_order_confirmation})).json();
+    if(o.error)return fail(o.error);
+    card.remove();el('div','Order placed! ₹'+o.total,$('log'),'msg');say('Your order is placed');
+    drawCart({items:[],total:0});party();follow(o.order_id);scroll();
+  },'main');
+  btn('No, change it',a,()=>$('msg').focus());
+}
+let shown='';
+async function follow(){
+  if(!token)return;
+  const {orders}=await (await api('/api/orders')).json();
+  const state=JSON.stringify(orders);if(!orders?.length||state===shown)return;shown=state;
+  const wrap=$('track');wrap.hidden=false;wrap.textContent='';
+  const steps=['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED'];
+  orders.forEach(o=>{
+    const box=el('div','',wrap,'order'),now=steps.indexOf(o.status);
+    el('b',o.restaurant+' · ₹'+o.total,box);el('small',o.items.join(', '),box);
+    if(now<0){el('div','Cancelled',box,'step');return}
+    const bar=el('div','',box,'bar');el('div','',bar,'fill').style.width=now*25+'%';
+    el('span',now===4?'🎉':'🛵',bar,'rider').style.left=now*25+'%';
+    el('div',o.status.replaceAll('_',' ').toLowerCase(),box,'done');
+    if(now<2)btn('Cancel order',box,async()=>{const r=await (await api('/api/orders/'+o.order_id+'/cancel',{})).json();if(r.error)alert(r.error);follow()});
+  });
+}
+setInterval(()=>follow().catch(()=>{}),3000);
+const names={search_restaurants:'Searched restaurants',get_menu:'Read the menu',add_to_cart:'Updated your cart',view_cart:'Checked your cart',preview_order:'Prepared a preview',place_order:'Placed your order',track_order:'Tracked your order',cancel_order:'Cancelled your order'};
+function show(e,wait){
+  if(e.type==='cart')return drawCart(e.cart);
+  if(e.type==='reply'){
+    el('div',e.text.replaceAll('**','').replace(/\b([0-9a-f]{8})(?:[-\u2010-\u2015][0-9a-f]{3,4}){3}[-\u2010-\u2015][0-9a-f]{12}/gi,'$1'),$('log'),'msg');
+    say(e.text);
+  }else{
+    const d=el('details','',$('log'));el('summary',(e.ok?'✓ ':'⚠ ')+(names[e.name]||e.name),d);el('pre',e.args+'\n'+e.result,d);
+    if(e.ok&&e.name==='preview_order')preview(JSON.parse(e.result));
+    if(e.ok&&e.name==='place_order'){party();follow(JSON.parse(e.result).order_id)}
+  }
+  $('log').append(wait);scroll();
+}
+async function send(text){
+  const message=text.trim();if(!message||busy)return;
+  busy=true;$('go').disabled=true;$('msg').value='';
+  $('log').querySelectorAll('.box button').forEach(b=>b.disabled=true);
+  el('div',message,$('log'),'msg me');const wait=el('div','Genie is thinking…',$('log'),'dots');scroll();
+  try{const res=await api('/api/chat',{message});if(!res.ok)throw 0;await lines(res,e=>show(e,wait))}
+  catch{el('div','Connection problem. Check your cart before trying again.',$('log'),'msg')}
+  wait.remove();busy=false;$('go').disabled=false;requestAnimationFrame(scroll);
+}
+$('form').onsubmit=e=>{e.preventDefault();send($('msg').value)};
+let speaker=true,rec;
+function say(t){
+  if(!speaker||!window.speechSynthesis)return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/[0-9a-f]{8}-?\S*/gi,'').replaceAll('₹',' rupees '));u.lang=$('lang').value;speechSynthesis.speak(u);
+}
+const toggle=btn('🔊 Voice on',$('tools'),()=>{speaker=!speaker;toggle.textContent=speaker?'🔊 Voice on':'🔇 Voice off';if(!speaker)window.speechSynthesis?.cancel()});
+$('mic').onclick=()=>{
+  if(rec){rec.stop();return}
+  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!S)return alert('Voice input needs Chrome or Edge');
+  window.speechSynthesis?.cancel();
+  let text='',error='';rec=new S();rec.lang=$('lang').value;rec.interimResults=true;
+  rec.onresult=e=>{text=[...e.results].map(r=>r[0].transcript).join(' ');$('msg').value=text};
+  rec.onerror=e=>error=e.error;
+  rec.onend=()=>{
+    rec=null;$('mic').textContent='🎤';$('mic').classList.remove('live');$('msg').placeholder='Type or speak';
+    if(error)$('msg').placeholder=error==='not-allowed'?'Allow the microphone in your browser':error==='network'?'Voice service unreachable':'I did not catch that. Try again';
+    else if(text)$('msg').focus();
+  };
+  $('msg').value='';$('msg').placeholder='Listening… speak now';$('mic').textContent='⏹';$('mic').classList.add('live');rec.start();
+};
+</script><script src="fx.js"></script><script src="pro.js"></script></body></html>
