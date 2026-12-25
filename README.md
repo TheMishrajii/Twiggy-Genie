@@ -28,3 +28,7 @@ Live tracking for your last five orders, order memory ("my usual") and voice inp
 - For external MCP clients, the second large-order confirmation relies on the client asking before it sets `confirm_large_order`.
 - Chat history is in memory, so it resets on restart. Replies are not token-streamed; tool events are.
 - `/api/eval/token` is open because the contest tests require it.
+
+
+## Eval results
+19 intents completed, 18 passed, 0 constraint violations. See EVALS.md.
