@@ -1,0 +1,25 @@
+[33mcommit 22c30e855dfcfaf7c18959a79f8676f2beb16fcd[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: TheMishrajii <157096249+TheMishrajii@users.noreply.github.com>
+Date:   Sat Dec 26 03:44:06 2026 +0530
+
+    Update agent.ts
+
+[1mdiff --git a/lib/agent.ts b/lib/agent.ts[m
+[1mindex 5307bb7..1cad715 100644[m
+[1m--- a/lib/agent.ts[m
+[1m+++ b/lib/agent.ts[m
+[36m@@ -26,7 +26,13 @@[m [masync function llm(messages: any[], tools: any[]): Promise<any> {[m
+       body: JSON.stringify({ model: process.env.LLM_MODEL ?? 'openai/gpt-oss-120b', messages, tools, temperature: 0 }),[m
+     });[m
+     if (res.ok) return res.json();[m
+[31m-    if (i === 4 || (res.status !== 429 && res.status < 500)) throw new Error(`LLM error ${res.status}: ${await res.text()}`);[m
+[32m+[m[32m    const err = await res.text();[m
+[32m+[m[32m    const badCall = res.status === 400 && /tool call validation|tool_use_failed/i.test(err);[m
+[32m+[m[32m    if (i === 4 || (!badCall && res.status !== 429 && res.status < 500)) throw new Error(`LLM error ${res.status}: ${err}`);[m
+[32m+[m[32m    if (badCall) {[m
+[32m+[m[32m      console.log(err);[m
+[32m+[m[32m      messages.push({ role: 'system', content: `Your tool call was rejected: ${err.slice(0, 300)}. Retry with correct types. Leave out unused parameters; never send null.` });[m
+[32m+[m[32m    }[m
+     await new Promise(r => setTimeout(r, 5000 * (i + 1)));[m
+   }[m
+ }[m
